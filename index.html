@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VINTAGE 6-CH ANALOG VU METER PLAYER</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-chassis: #121214;
+      --bg-panel: #1a1a1d;
+      --wood-dark: #2c1810;
+      --wood-light: #4a2a1d;
+      --amber-glow: #ffaa33;
+      --led-red: #ff2a2a;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-chassis);
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      color: #e5e5e7;
+    }
+
+    /* ヘアライン仕上げブラックアルミ背景 */
+    .brushed-metal {
+      background-color: #161619;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(ellipse at 50% 0%, rgba(60, 60, 68, 0.45) 0%, rgba(15, 15, 18, 0.95) 75%);
+    }
+
+    /* 左右のヴィンテージウッドサイドパネル */
+    .wood-panel {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.18) 0px,
+          rgba(0, 0, 0, 0.18) 2px,
+          transparent 2px,
+          transparent 7px
+        ),
+        linear-gradient(90deg, #1d0f0a 0%, #4e2b1d 22%, #3a1f15 55%, #190d08 100%);
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 立体的なメタリックベゼル枠 */
+    .meter-bezel {
+      position: relative;
+      background: linear-gradient(145deg, #2d2d32 0%, #0d0d0f 55%, #232328 100%);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.9);
+      border: 1px solid #35353c;
+      border-radius: 12px;
+      padding: 8px;
+      aspect-ratio: 1.45 / 1;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      justify-self: center;
+      align-self: center;
+    }
+
+    /* コーナーのマイナスネジ */
+    .screw {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #8b8b94 0%, #3a3a40 60%, #141416 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), inset 0 1px 1px rgba(255,255,255,0.3);
+      z-index: 15;
+    }
+    .screw::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 15%;
+      width: 70%;
+      height: 1.5px;
+      background: #141416;
+      transform: translateY(-50%) rotate(var(--rot, 35deg));
+      box-shadow: 0 0.5px 0 rgba(255,255,255,0.18);
+    }
+
+    /* メーター内側ウィンドウ */
+    .meter-window {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #140f0a;
+      box-shadow:
+        inset 0 4px 14px rgba(0, 0, 0, 0.9),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.7);
+    }
+
+    .meter-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ガラスの反射オーバーレイ */
+    .meter-glass {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 34%, transparent 35%),
+        radial-gradient(circle at 50% 10%, rgba(255, 220, 160, 0.08) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.38) 100%);
+      border-radius: 6px;
+      z-index: 5;
+    }
+
+    /* PEAK LED */
+    .peak-led-wrap {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .peak-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3d1212;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.8), 0 0 1px rgba(255,255,255,0.2);
+      transition: background 0.04s ease, box-shadow 0.04s ease;
+    }
+    .peak-led.active {
+      background: #ff2e2e;
+      box-shadow:
+        0 0 6px #ff2e2e,
+        0 0 14px #ff0000,
+        inset 0 1px 2px #ffb3b3;
+    }
+
+    /* カスタムレンジスライダー */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].studio-slider::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3a3a40, #232328);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #e0e0e5, #6c6c75);
+      border: 1px solid #121214;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.7);
+    }
+    input[type="range"].studio-slider.amber-slider::-webkit-slider-runnable-track {
+      background: linear-gradient(90deg, #d97706 0%, #3a3a40 100%);
+    }
+
+    /* コントロールバーのスライドアニメーション */
+    .control-dock {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .control-dock.hidden-dock {
+      transform: translateY(105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ドラッグ&ドロップ オーバーレイ */
+    .drop-overlay {
+      transition: opacity 0.2s ease;
+    }
+
+    /* デジタルフォント */
+    .font-mono-tech {
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* ボタンのアクティブ光沢 */
+    .hw-btn {
+      background: linear-gradient(180deg, #2c2c33 0%, #1a1a1f 100%);
+      border: 1px solid #3c3c46;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+      transition: all 0.15s ease;
+    }
+    .hw-btn:hover {
+      background: linear-gradient(180deg, #36363f 0%, #222228 100%);
+      border-color: #52525e;
+    }
+    .hw-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.7), inset 0 1px 3px rgba(0,0,0,0.5);
+    }
+    .hw-btn.active-mode {
+      background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+      border-color: #f59e0b;
+      color: #fffbeb;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+
+    /* 電光掲示板（LEDマーキー）スタイル */
+    .led-marquee-box {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.38) 0px,
+          rgba(0, 0, 0, 0.38) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.25) 0px,
+          rgba(0, 0, 0, 0.25) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        #0a0806;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      box-shadow:
+        inset 0 2px 8px rgba(0, 0, 0, 0.95),
+        0 0 8px rgba(245, 158, 11, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .led-marquee-text {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      color: #ffb84d;
+      text-shadow:
+        0 0 6px rgba(255, 170, 51, 0.85),
+        0 0 14px rgba(245, 158, 11, 0.45);
+      animation: led-scroll 16s linear infinite;
+    }
+
+    .led-marquee-box:hover .led-marquee-text {
+      animation-play-state: paused;
+    }
+
+    @keyframes led-scroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+<body class="brushed-metal flex flex-row w-screen h-screen overflow-hidden relative">
+
+  <!-- 左ウッドパネル（中画面以上で表示） -->
+  <div class="wood-panel hidden md:block w-3 lg:w-5 h-full shrink-0 border-r border-black/80"></div>
+
+  <!-- メインシャーシ -->
+  <main class="flex-1 flex flex-col w-full h-full relative overflow-hidden">
+
+    <!-- 上部スリムヘッダープレート -->
+    <header id="topBar" class="flex items-center justify-between px-4 py-1.5 bg-black/50 border-b border-white/10 shrink-0 z-20 transition-opacity duration-300">
+      <div class="flex items-center gap-3 min-w-0 shrink-0">
+        <div class="w-2 h-2 rounded-full bg-amber-500 shadow-[0_0_8px_#f59e0b]"></div>
+        <h1 class="text-xs sm:text-sm font-bold tracking-[0.22em] text-amber-100/90 uppercase truncate">
+          STUDIO-6 <span class="text-amber-500/90 font-normal">REFERENCE VU</span>
+        </h1>
+      </div>
+
+      <!-- 中央：電光掲示板風トラックタイトル表示（横長） -->
+      <div class="led-marquee-box flex-1 w-full mx-3 sm:mx-5 px-3 py-1 rounded-md min-w-0">
+        <div id="ledMarqueeText" class="led-marquee-text font-mono-tech text-[11px] sm:text-xs tracking-[0.14em]">
+          STANDBY — ファイルを読込またはデモ再生を押してください
+        </div>
+      </div>
+
+      <!-- 現在のソース表示 & 右側ツール -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+
+      <!-- 現在のソース表示 & 右側ツール -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 border border-white/10 text-[10px] sm:text-xs text-zinc-300">
+          <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+          <span id="statusText" class="truncate max-w-[140px] sm:max-w-[200px]">待機中</span>
+        </div>
+
+        <button id="toggleSettingsBtn" class="hw-btn px-2 py-1 rounded text-[10px] sm:text-[11px] text-amber-300 flex items-center gap-1" title="キャリブレーション・入出力設定">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+          </svg>
+          <span class="hidden sm:inline">設定</span>
+        </button>
+
+        <button id="fullscreenBtn" class="hw-btn px-2 py-1 rounded text-[10px] sm:text-[11px] text-zinc-200 flex items-center gap-1" title="フルスクリーン切替">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+          </svg>
+          <span id="fsBtnText" class="hidden sm:inline">全画面</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 6連アナログVUメーターグリッド（上段3個: L / 下段3個: R） -->
+    <section id="metersStage" class="flex-1 w-full h-full p-2 sm:p-3 lg:p-4 grid grid-cols-3 grid-rows-2 gap-2 sm:gap-3 lg:gap-4 place-items-center overflow-hidden relative">
+      <!-- L-LOW (上段左) -->
+      <div class="meter-bezel min-w-0 min-h-0" data-meter="L_LOW">
+        <div class="screw" style="top:5px;left:5px;--rot:14deg"></div>
+        <div class="screw" style="top:5px;right:5px;--rot:-22deg"></div>
+        <div class="screw" style="bottom:5px;left:5px;--rot:55deg"></div>
+        <div class="screw" style="bottom:5px;right:5px;--rot:-10deg"></div>
+        <div class="meter-window">
+          <canvas id="canvas_L_LOW" class="meter-canvas"></canvas>
+          <div class="meter-glass"></div>
+          <div class="peak-led-wrap">
+            <span class="text-[8px] sm:text-[9px] font-bold tracking-wider text-red-950/90">PEAK</span>
+            <div id="led_L_LOW" class="peak-led"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- L-MID (上段中央) -->
+      <div class="meter-bezel min-w-0 min-h-0" data-meter="L_MID">
+        <div class="screw" style="top:5px;left:5px;--rot:44deg"></div>
+        <div class="screw" style="top:5px;right:5px;--rot:12deg"></div>
+        <div class="screw" style="bottom:5px;left:5px;--rot:-25deg"></div>
+        <div class="screw" style="bottom:5px;right:5px;--rot:68deg"></div>
+        <div class="meter-window">
+          <canvas id="canvas_L_MID" class="meter-canvas"></canvas>
+          <div class="meter-glass"></div>
+          <div class="peak-led-wrap">
+            <span class="text-[8px] sm:text-[9px] font-bold tracking-wider text-red-950/90">PEAK</span>
+            <div id="led_L_MID" class="peak-led"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- L-HIGH (上段右) -->
+      <div class="meter-bezel min-w-0 min-h-0" data-meter="L_HIGH">
+        <div class="screw" style="top:5px;left:5px;--rot:25deg"></div>
+        <div class="screw" style="top:5px;right:5px;--rot:-40deg"></div>
+        <div class="screw" style="bottom:5px;left:5px;--rot:70deg"></div>
+        <div class="screw" style="bottom:5px;right:5px;--rot:15deg"></div>
+        <div class="meter-window">
+          <canvas id="canvas_L_HIGH" class="meter-canvas"></canvas>
+          <div class="meter-glass"></div>
+          <div class="peak-led-wrap">
+            <span class="text-[8px] sm:text-[9px] font-bold tracking-wider text-red-950/90">PEAK</span>
+            <div id="led_L_HIGH" class="peak-led"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- R-LOW (下段左) -->
+      <div class="meter-bezel min-w-0 min-h-0" data-meter="R_LOW">
+        <div class="screw" style="top:5px;left:5px;--rot:-55deg"></div>
+        <div class="screw" style="top:5px;right:5px;--rot:36deg"></div>
+        <div class="screw" style="bottom:5px;left:5px;--rot:20deg"></div>
+        <div class="screw" style="bottom:5px;right:5px;--rot:-72deg"></div>
+        <div class="meter-window">
+          <canvas id="canvas_R_LOW" class="meter-canvas"></canvas>
+          <div class="meter-glass"></div>
+          <div class="peak-led-wrap">
+            <span class="text-[8px] sm:text-[9px] font-bold tracking-wider text-red-950/90">PEAK</span>
+            <div id="led_R_LOW" class="peak-led"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- R-MID (下段中央) -->
+      <div class="meter-bezel min-w-0 min-h-0" data-meter="R_MID">
+        <div class="screw" style="top:5px;left:5px;--rot:-35deg"></div>
+        <div class="screw" style="top:5px;right:5px;--rot:80deg"></div>
+        <div class="screw" style="bottom:5px;left:5px;--rot:10deg"></div>
+        <div class="screw" style="bottom:5px;right:5px;--rot:-48deg"></div>
+        <div class="meter-window">
+          <canvas id="canvas_R_MID" class="meter-canvas"></canvas>
+          <div class="meter-glass"></div>
+          <div class="peak-led-wrap">
+            <span class="text-[8px] sm:text-[9px] font-bold tracking-wider text-red-950/90">PEAK</span>
+            <div id="led_R_MID" class="peak-led"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- R-HIGH (下段右) -->
+      <div class="meter-bezel min-w-0 min-h-0" data-meter="R_HIGH">
+        <div class="screw" style="top:5px;left:5px;--rot:-18deg"></div>
+        <div class="screw" style="top:5px;right:5px;--rot:52deg"></div>
+        <div class="screw" style="bottom:5px;left:5px;--rot:-60deg"></div>
+        <div class="screw" style="bottom:5px;right:5px;--rot:30deg"></div>
+        <div class="meter-window">
+          <canvas id="canvas_R_HIGH" class="meter-canvas"></canvas>
+          <div class="meter-glass"></div>
+          <div class="peak-led-wrap">
+            <span class="text-[8px] sm:text-[9px] font-bold tracking-wider text-red-950/90">PEAK</span>
+            <div id="led_R_HIGH" class="peak-led"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- フローティング設定パネル（感度・ダンピング・帯域別トリム・デバイス選択） -->
+    <aside id="settingsPanel" class="hidden absolute top-11 right-3 sm:right-5 w-72 sm:w-80 bg-zinc-950/95 backdrop-blur-md border border-amber-500/30 rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.9)] p-4 z-40 text-xs">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+        <span class="font-bold tracking-wider text-amber-400">キャリブレーション / 入力設定</span>
+        <button id="closeSettingsBtn" class="text-zinc-400 hover:text-white px-1">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <!-- メーター感度 (Gain Trim) -->
+        <div>
+          <div class="flex justify-between mb-1">
+            <label for="sensitivitySlider" class="text-zinc-300">マスター入力ゲイン (TRIM)</label>
+            <span id="sensitivityValue" class="font-mono-tech text-amber-400">+0.0 dB</span>
+          </div>
+          <input id="sensitivitySlider" type="range" min="-20" max="12" step="0.5" value="0" class="studio-slider amber-slider w-full">
+        </div>
+
+        <!-- 帯域別ゲイントリム -->
+        <div class="pt-2 border-t border-white/10 space-y-2">
+          <div class="text-[11px] font-semibold text-zinc-400">帯域別バランス調整 (BAND TRIM)</div>
+          <div class="flex items-center gap-2">
+            <span class="w-10 text-[10px] font-mono-tech text-amber-300">LOW</span>
+            <input id="trimLowSlider" type="range" min="-12" max="12" step="0.5" value="0" class="studio-slider flex-1">
+            <span id="trimLowVal" class="w-11 text-right font-mono-tech text-[10px] text-zinc-300">+0.0dB</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-10 text-[10px] font-mono-tech text-amber-300">MID</span>
+            <input id="trimMidSlider" type="range" min="-12" max="12" step="0.5" value="0" class="studio-slider flex-1">
+            <span id="trimMidVal" class="w-11 text-right font-mono-tech text-[10px] text-zinc-300">+0.0dB</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-10 text-[10px] font-mono-tech text-amber-300">HIGH</span>
+            <input id="trimHighSlider" type="range" min="-12" max="12" step="0.5" value="0" class="studio-slider flex-1">
+            <span id="trimHighVal" class="w-11 text-right font-mono-tech text-[10px] text-zinc-300">+0.0dB</span>
+          </div>
+        </div>
+
+        <!-- 針の応答速度 (Damping) -->
+        <div class="pt-2 border-t border-white/10">
+          <div class="flex justify-between mb-1">
+            <label for="dampingSlider" class="text-zinc-300">針の応答・ダンピング</label>
+            <span id="dampingValue" class="font-mono-tech text-amber-400">優雅 (Classic)</span>
+          </div>
+          <input id="dampingSlider" type="range" min="0.72" max="0.94" step="0.01" value="0.87" class="studio-slider w-full">
+          <div class="flex justify-between text-[10px] text-zinc-500 mt-0.5">
+            <span>標準</span>
+            <span>優雅 (Classic)</span>
+            <span>超重厚</span>
+          </div>
+        </div>
+
+        <!-- 外部入力 / Bluetooth デバイス選択 -->
+        <div class="pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="audioInputSelect" class="text-zinc-300">Bluetooth / 外部入力デバイス</label>
+            <button id="refreshDevicesBtn" class="text-[10px] text-amber-400 hover:underline">更新</button>
+          </div>
+          <select id="audioInputSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-[11px] text-zinc-200 focus:outline-none focus:border-amber-500">
+            <option value="">デフォルトの入力デバイス</option>
+          </select>
+        </div>
+
+        <!-- Bluetooth / オーディオ出力デバイス選択 -->
+        <div class="pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="audioOutputSelect" class="text-zinc-300">Bluetooth / オーディオ出力先</label>
+            <button id="refreshOutputBtn" class="text-[10px] text-sky-400 hover:underline">更新</button>
+          </div>
+          <select id="audioOutputSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1.5 text-[11px] text-zinc-200 focus:outline-none focus:border-sky-500">
+            <option value="">デフォルトの出力デバイス</option>
+          </select>
+          <p id="outputSupportNote" class="hidden text-[10px] text-zinc-400 mt-1.5 leading-relaxed">
+            ※お使いのブラウザは出力先の個別選択に非対応のため、OS側で接続中のBluetooth機器へ自動出力されます。
+          </p>
+        </div>
+
+        <!-- ハウリング防止モニター切替 -->
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <div class="text-zinc-300">モニター出力 (ON/OFF)</div>
+            <div class="text-[10px] text-zinc-500">※外部入力を出力先へパススルー（ハウリング注意）</div>
+          </div>
+          <input id="monitorToggle" type="checkbox" class="w-4 h-4 accent-amber-500 cursor-pointer">
+        </div>
+      </div>
+    </aside>
+
+    <!-- メッセージトースト（alert不使用） -->
+    <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 bg-zinc-900/95 border border-amber-500/60 text-amber-100 text-xs px-4 py-2 rounded-full shadow-2xl z-50 pointer-events-none whitespace-nowrap"></div>
+
+    <!-- コントロールバー表示トグルボタン（非表示時に右下に小さく出る） -->
+    <button id="showDockBtn" title="操作バーを表示" class="hidden fixed bottom-3 right-3 z-40 hw-btn px-3 py-1.5 rounded-full text-[11px] text-amber-300 flex items-center gap-1.5 shadow-xl">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+      </svg>
+      <span>操作バー</span>
+    </button>
+
+    <!-- スリムなボトムコントロールドック -->
+    <footer id="controlDock" class="control-dock shrink-0 bg-gradient-to-b from-zinc-900/95 to-black/98 border-t border-white/10 px-3 sm:px-5 py-2 z-30">
+      <div class="max-w-7xl mx-auto flex flex-col gap-1.5">
+
+        <!-- シークバー（ローカルファイル再生時） -->
+        <div class="flex items-center gap-2.5 text-[10px] font-mono-tech text-zinc-400">
+          <span id="currentTime" class="w-9 text-right">0:00</span>
+          <input id="seekBar" type="range" min="0" max="100" value="0" step="0.1" class="studio-slider flex-1">
+          <span id="durationTime" class="w-9">0:00</span>
+          <span id="trackTitle" class="hidden md:inline-block max-w-[220px] truncate text-amber-200/90 font-sans text-[11px] pl-2 border-l border-white/10">トラック未選択</span>
+        </div>
+
+        <!-- ボタン群 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+
+          <!-- 左：入力ソース切替 -->
+          <div class="flex items-center gap-1.5">
+            <input id="fileInput" type="file" accept="audio/*" multiple class="hidden">
+            <button id="openFileBtn" class="hw-btn px-2.5 py-1.5 rounded text-[11px] text-zinc-200 flex items-center gap-1.5" title="ローカル音楽ファイルを開く（MP3/WAV/FLAC/OGG）">
+              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+              </svg>
+              <span>ファイル読込</span>
+            </button>
+
+            <button id="btInputBtn" class="hw-btn px-2.5 py-1.5 rounded text-[11px] text-zinc-200 flex items-center gap-1.5" title="Bluetoothオーディオレシーバー・ライン入力・マイクから受信">
+              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/>
+              </svg>
+              <span>BT/外部入力</span>
+            </button>
+
+            <button id="demoBtn" class="hw-btn px-2.5 py-1.5 rounded text-[11px] text-zinc-200 flex items-center gap-1.5" title="内蔵シンセサイザーのデモ音源を再生">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+              </svg>
+              <span>デモ再生</span>
+            </button>
+          </div>
+
+          <!-- 中央：トランスポート（曲戻し / 再生・停止 / 曲送り） -->
+          <div class="flex items-center gap-2">
+            <button id="prevBtn" class="hw-btn w-8 h-8 rounded-full flex items-center justify-center text-zinc-300" title="前の曲">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+              </svg>
+            </button>
+
+            <button id="playPauseBtn" class="hw-btn w-10 h-9 rounded-full flex items-center justify-center text-amber-300 border-amber-500/40" title="再生 / 一時停止">
+              <svg id="playIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            </button>
+
+            <button id="nextBtn" class="hw-btn w-8 h-8 rounded-full flex items-center justify-center text-zinc-300" title="次の曲">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- 右：入力ゲイン・音量 & 操作バー収納 -->
+          <div class="flex items-center gap-3">
+            <!-- Bluetooth / 出力先クイック選択ボタン -->
+            <button id="quickOutputBtn" class="hw-btn px-2 py-1 rounded text-[10px] text-sky-300 flex items-center gap-1" title="Bluetooth / オーディオ出力先を設定">
+              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/>
+              </svg>
+              <span id="quickOutputLabel" class="hidden sm:inline max-w-[96px] truncate">出力先</span>
+            </button>
+
+            <!-- タッチしやすいマスター入力ゲイン調整 -->
+            <div class="flex items-center gap-1.5 bg-zinc-900/90 border border-amber-500/25 rounded-lg px-2 py-1" title="メーター入力ゲイン調整 (-20dB 〜 +12dB)">
+              <span class="text-[10px] font-bold tracking-wider text-amber-400">GAIN</span>
+              <input id="dockGainSlider" type="range" min="-20" max="12" step="0.5" value="0" class="studio-slider amber-slider w-16 sm:w-24">
+              <span id="dockGainValue" class="font-mono-tech text-[10px] text-amber-200 w-10 text-right">+0.0</span>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M12 6l-4 4H4v4h4l4 4V6z"/>
+              </svg>
+              <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" class="studio-slider w-14 sm:w-20">
+            </div>
+
+            <button id="hideDockBtn" title="操作バーを隠してメーターに集中" class="hw-btn px-2 py-1 rounded text-[10px] text-zinc-400 hover:text-zinc-200">
+              収納
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ドラッグ＆ドロップ案内オーバーレイ -->
+    <div id="dropOverlay" class="drop-overlay hidden opacity-0 pointer-events-none fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+      <div class="border-2 border-dashed border-amber-500 rounded-2xl p-10 text-center bg-zinc-950/90 shadow-2xl">
+        <div class="text-amber-400 text-lg font-bold mb-2">音楽ファイルをここにドロップ</div>
+        <div class="text-zinc-400 text-xs">MP3 / WAV / FLAC / OGG / M4A など複数ファイルの追加に対応</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 右のヴィンテージウッドサイドパネル -->
+  <div class="wood-panel hidden md:block w-3 lg:w-5 h-full shrink-0 border-l border-black/80"></div>
+
+  <!-- オーディオ再生用エレメント -->
+  <audio id="audioEl" crossorigin="anonymous"></audio>
+
+  <script>
+    /**
+     * =========================================================================
+     * STUDIO-6 REFERENCE VU - 6ch アナログVUメーター音楽プレイヤー
+     * Web Audio API + 高DPI Canvas + 物理ダンピングモデル
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. 状態管理 & 設定定数
+    // -------------------------------------------------------------------------
+    const METER_CONFIGS = [
+      { id: 'L_HIGH', channel: 'L', band: 'HIGH', subLabel: '4kHz - 20kHz', canvasId: 'canvas_L_HIGH', ledId: 'led_L_HIGH' },
+      { id: 'R_HIGH', channel: 'R', band: 'HIGH', subLabel: '4kHz - 20kHz', canvasId: 'canvas_R_HIGH', ledId: 'led_R_HIGH' },
+      { id: 'L_MID',  channel: 'L', band: 'MID',  subLabel: '250Hz - 4kHz', canvasId: 'canvas_L_MID',  ledId: 'led_L_MID'  },
+      { id: 'R_MID',  channel: 'R', band: 'MID',  subLabel: '250Hz - 4kHz', canvasId: 'canvas_R_MID',  ledId: 'led_R_MID'  },
+      { id: 'L_LOW',  channel: 'L', band: 'LOW',  subLabel: '20Hz - 250Hz', canvasId: 'canvas_L_LOW',  ledId: 'led_L_LOW'  },
+      { id: 'R_LOW',  channel: 'R', band: 'LOW',  subLabel: '20Hz - 250Hz', canvasId: 'canvas_R_LOW',  ledId: 'led_R_LOW'  }
+    ];
+
+    const state = {
+      mode: 'idle', // 'idle' | 'file' | 'external' | 'demo'
+      isPlaying: false,
+      playlist: [],
+      currentIndex: -1,
+      sensitivityDb: 0,
+      bandTrim: { LOW: 0, MID: 0, HIGH: 0 },
+      damping: 0.87, // 優雅なクラシック・アナログ応答
+      volume: 0.8,
+      monitorExternal: false,
+      audioCtx: null,
+      masterGain: null,
+      monitorGain: null,
+      splitter: null,
+      analysers: {}, // { L_HIGH: AnalyserNode, ... }
+      mediaElementSource: null,
+      externalStream: null,
+      externalSource: null,
+      demoTimer: null,
+      demoStep: 0
+    };
+
+    // 各メーターの物理状態とCanvas参照
+    const meterObjects = {};
+
+    // DOM参照
+    const audioEl = document.getElementById('audioEl');
+    const fileInput = document.getElementById('fileInput');
+    const openFileBtn = document.getElementById('openFileBtn');
+    const btInputBtn = document.getElementById('btInputBtn');
+    const demoBtn = document.getElementById('demoBtn');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const seekBar = document.getElementById('seekBar');
+    const currentTimeEl = document.getElementById('currentTime');
+    const durationTimeEl = document.getElementById('durationTime');
+    const trackTitleEl = document.getElementById('trackTitle');
+    const ledMarqueeText = document.getElementById('ledMarqueeText');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const fsBtnText = document.getElementById('fsBtnText');
+    const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const sensitivitySlider = document.getElementById('sensitivitySlider');
+    const sensitivityValue = document.getElementById('sensitivityValue');
+    const dockGainSlider = document.getElementById('dockGainSlider');
+    const dockGainValue = document.getElementById('dockGainValue');
+    const trimLowSlider = document.getElementById('trimLowSlider');
+    const trimLowVal = document.getElementById('trimLowVal');
+    const trimMidSlider = document.getElementById('trimMidSlider');
+    const trimMidVal = document.getElementById('trimMidVal');
+    const trimHighSlider = document.getElementById('trimHighSlider');
+    const trimHighVal = document.getElementById('trimHighVal');
+    const dampingSlider = document.getElementById('dampingSlider');
+    const dampingValue = document.getElementById('dampingValue');
+    const audioInputSelect = document.getElementById('audioInputSelect');
+    const refreshDevicesBtn = document.getElementById('refreshDevicesBtn');
+    const audioOutputSelect = document.getElementById('audioOutputSelect');
+    const refreshOutputBtn = document.getElementById('refreshOutputBtn');
+    const outputSupportNote = document.getElementById('outputSupportNote');
+    const quickOutputBtn = document.getElementById('quickOutputBtn');
+    const quickOutputLabel = document.getElementById('quickOutputLabel');
+    const monitorToggle = document.getElementById('monitorToggle');
+    const hideDockBtn = document.getElementById('hideDockBtn');
+    const showDockBtn = document.getElementById('showDockBtn');
+    const controlDock = document.getElementById('controlDock');
+    const dropOverlay = document.getElementById('dropOverlay');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg, duration = 2800) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, duration);
+    }
+
+    function setStatus(mode, text) {
+      statusText.textContent = text;
+      statusDot.className = 'w-1.5 h-1.5 rounded-full ';
+      if (mode === 'file') statusDot.className += 'bg-amber-400 shadow-[0_0_6px_#fbbf24]';
+      else if (mode === 'external') statusDot.className += 'bg-sky-400 shadow-[0_0_6px_#38bdf8]';
+      else if (mode === 'demo') statusDot.className += 'bg-emerald-400 shadow-[0_0_6px_#34d399]';
+      else statusDot.className += 'bg-zinc-500';
+
+      if (ledMarqueeText) {
+        if (mode === 'file') {
+          ledMarqueeText.textContent = `♪ NOW PLAYING: ${text}   ★   STUDIO-6 ANALOG VU`;
+        } else if (mode === 'external') {
+          ledMarqueeText.textContent = `◉ INPUT ACTIVE: ${text}   ★   LIVE ANALYZER`;
+        } else if (mode === 'demo') {
+          ledMarqueeText.textContent = `♫ DEMO SYNTH: STUDIO-6 内蔵ステレオデモ音源 (116 BPM)   ★   `;
+        } else {
+          ledMarqueeText.textContent = `STANDBY — ファイルを読込またはデモ再生を押してください`;
+        }
+      }
+
+      btInputBtn.classList.toggle('active-mode', mode === 'external');
+      demoBtn.classList.toggle('active-mode', mode === 'demo');
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. VUメーター初期化・高DPIリサイズ・リアル描画エンジン
+    // -------------------------------------------------------------------------
+    function dbToNormalized(db) {
+      // -20dB → 0.0, 0dB → 0.72, +3dB → 1.0 のクラシックな非線形VUスケール
+      if (db <= -20) return 0;
+      if (db >= 3) return 1.0;
+      if (db <= 0) {
+        return ((db + 20) / 20) * 0.72;
+      }
+      return 0.72 + (db / 3) * 0.28;
+    }
+
+    function initMeters() {
+      METER_CONFIGS.forEach(cfg => {
+        const canvas = document.getElementById(cfg.canvasId);
+        const led = document.getElementById(cfg.ledId);
+        if (!canvas || !led) return;
+        const ctx = canvas.getContext('2d');
+        meterObjects[cfg.id] = {
+          cfg,
+          canvas,
+          ctx,
+          led,
+          width: 0,
+          height: 0,
+          dpr: window.devicePixelRatio || 1,
+          needlePos: 0,
+          needleVel: 0,
+          peakHold: 0,
+          timeDomainBuf: new Float32Array(1024)
+        };
+      });
+      resizeAllMeters();
+    }
+
+    function resizeAllMeters() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      Object.values(meterObjects).forEach(m => {
+        const parent = m.canvas.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        m.dpr = dpr;
+        m.width = rect.width;
+        m.height = rect.height;
+        m.canvas.width = Math.round(rect.width * dpr);
+        m.canvas.height = Math.round(rect.height * dpr);
+        m.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawMeter(m);
+      });
+    }
+
+    function drawMeter(m) {
+      const { ctx, width: w, height: h, cfg } = m;
+      if (w < 10 || h < 10) return;
+
+      // 1. 温かみのあるヴィンテージ・アンバーバックライト背景
+      const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.85, h * 0.05, w * 0.5, h * 0.45, Math.max(w, h) * 0.85);
+      bgGrad.addColorStop(0, '#ffe4a8');
+      bgGrad.addColorStop(0.45, '#f0b85b');
+      bgGrad.addColorStop(0.85, '#c4832c');
+      bgGrad.addColorStop(1, '#7a4912');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 縦横比を崩さない基準スケール（理想比率 約1.45:1 で中央配置）
+      const unit = Math.min(w / 1.45, h);
+      const pivotX = w * 0.5;
+      const pivotY = h * 0.5 + unit * 0.68;
+      const radius = unit * 0.92;
+      const startAngle = -Math.PI * 0.5 - 0.58; // 左端 (-20dB)
+      const endAngle = -Math.PI * 0.5 + 0.58;   // 右端 (+3dB)
+      const zeroAngle = startAngle + (endAngle - startAngle) * 0.72; // 0dB境界
+
+      // 2. スケール円弧（通常域：黒、オーバー域：赤）
+      ctx.lineWidth = Math.max(2, unit * 0.015);
+      ctx.strokeStyle = '#24170a';
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, radius, startAngle, zeroAngle);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#b91c1c';
+      ctx.lineWidth = Math.max(3, unit * 0.024);
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, radius, zeroAngle, endAngle);
+      ctx.stroke();
+
+      // 3. 目盛り＆数値ラベル
+      const ticks = [
+        { db: -20, label: '20', major: true },
+        { db: -10, label: '10', major: true },
+        { db: -7,  label: '7',  major: true },
+        { db: -5,  label: '5',  major: true },
+        { db: -3,  label: '3',  major: true },
+        { db: -2,  label: '',   major: false },
+        { db: -1,  label: '1',  major: false },
+        { db: 0,   label: '0',  major: true },
+        { db: 1,   label: '1',  major: false },
+        { db: 2,   label: '2',  major: false },
+        { db: 3,   label: '3',  major: true }
+      ];
+
+      const fontSize = Math.max(9, Math.min(18, Math.round(unit * 0.088)));
+      ctx.font = `700 ${fontSize}px 'Inter', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ticks.forEach(t => {
+        const norm = dbToNormalized(t.db);
+        const angle = startAngle + (endAngle - startAngle) * norm;
+        const isRed = t.db >= 0;
+        const innerR = radius - (t.major ? unit * 0.075 : unit * 0.042);
+        const outerR = radius + (t.major ? unit * 0.036 : unit * 0.02);
+
+        ctx.strokeStyle = isRed ? '#b91c1c' : '#24170a';
+        ctx.lineWidth = t.major ? Math.max(1.8, unit * 0.011) : Math.max(1, unit * 0.006);
+        ctx.beginPath();
+        ctx.moveTo(pivotX + Math.cos(angle) * innerR, pivotY + Math.sin(angle) * innerR);
+        ctx.lineTo(pivotX + Math.cos(angle) * outerR, pivotY + Math.sin(angle) * outerR);
+        ctx.stroke();
+
+        if (t.label) {
+          const textR = radius - unit * 0.14;
+          ctx.fillStyle = isRed ? '#991b1b' : '#24170a';
+          ctx.fillText(t.label, pivotX + Math.cos(angle) * textR, pivotY + Math.sin(angle) * textR);
+        }
+      });
+
+      // 4. チャンネル・帯域ラベル描画（円弧からの相対位置で重なりを防止）
+      ctx.fillStyle = '#3b240c';
+      ctx.font = `700 ${Math.max(10, Math.round(unit * 0.098))}px 'Share Tech Mono', monospace`;
+      ctx.fillText(`${cfg.channel} - ${cfg.band}`, pivotX, pivotY - radius * 0.60);
+
+      ctx.fillStyle = 'rgba(59, 36, 12, 0.72)';
+      ctx.font = `600 ${Math.max(8, Math.round(unit * 0.056))}px 'Share Tech Mono', monospace`;
+      ctx.fillText(cfg.subLabel, pivotX, pivotY - radius * 0.47);
+
+      ctx.fillStyle = '#24170a';
+      ctx.font = `700 ${Math.max(11, Math.round(unit * 0.115))}px 'Inter', sans-serif`;
+      ctx.fillText('VU', pivotX, pivotY - radius * 0.31);
+
+      // 5. アナログ指針とドロップシャドウ
+      const clampedPos = Math.max(-0.04, Math.min(1.06, m.needlePos));
+      const needleAngle = startAngle + (endAngle - startAngle) * clampedPos;
+      const needleLen = radius + unit * 0.06;
+
+      // 影
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.32)';
+      ctx.lineWidth = Math.max(2, unit * 0.015);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pivotX + 3, pivotY + 4);
+      ctx.lineTo(pivotX + 3 + Math.cos(needleAngle) * needleLen, pivotY + 4 + Math.sin(needleAngle) * needleLen);
+      ctx.stroke();
+      ctx.restore();
+
+      // 針本体
+      ctx.save();
+      ctx.strokeStyle = clampedPos > 0.72 ? '#7f1d1d' : '#18120c';
+      ctx.lineWidth = Math.max(2, unit * 0.014);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pivotX, pivotY);
+      ctx.lineTo(pivotX + Math.cos(needleAngle) * needleLen, pivotY + Math.sin(needleAngle) * needleLen);
+      ctx.stroke();
+      ctx.restore();
+
+      // 6. 下部ピボットカバー
+      ctx.fillStyle = '#181410';
+      ctx.beginPath();
+      ctx.arc(pivotX, h + unit * 0.02, unit * 0.15, Math.PI, 0);
+      ctx.fill();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Web Audio API グラフ構築（L/R分離 → LOW / MID / HIGH 3バンド解析）
+    // -------------------------------------------------------------------------
+    function ensureAudioContext() {
+      if (state.audioCtx) {
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume();
+        }
+        return;
+      }
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      state.audioCtx = ctx;
+
+      const masterGain = ctx.createGain();
+      masterGain.gain.value = state.volume;
+      masterGain.connect(ctx.destination);
+      state.masterGain = masterGain;
+
+      const monitorGain = ctx.createGain();
+      monitorGain.gain.value = state.monitorExternal ? state.volume : 0;
+      monitorGain.connect(ctx.destination);
+      state.monitorGain = monitorGain;
+
+      const splitter = ctx.createChannelSplitter(2);
+      state.splitter = splitter;
+
+      const bands = [
+        { name: 'LOW',  type: 'lowpass',  freq: 250,  Q: 0.7 },
+        { name: 'MID',  type: 'bandpass', freq: 1000, Q: 0.6 },
+        { name: 'HIGH', type: 'highpass', freq: 4000, Q: 0.7 }
+      ];
+
+      ['L', 'R'].forEach((ch, chIdx) => {
+        bands.forEach(b => {
+          const filter = ctx.createBiquadFilter();
+          filter.type = b.type;
+          filter.frequency.value = b.freq;
+          filter.Q.value = b.Q;
+
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 1024;
+          analyser.smoothingTimeConstant = 0.0;
+
+          splitter.connect(filter, chIdx);
+          filter.connect(analyser);
+          state.analysers[`${ch}_${b.name}`] = analyser;
+        });
+      });
+
+      if (!state.mediaElementSource) {
+        const mediaSrc = ctx.createMediaElementSource(audioEl);
+        mediaSrc.connect(splitter);
+        mediaSrc.connect(masterGain);
+        state.mediaElementSource = mediaSrc;
+      }
+    }
+
+    function updatePlayPauseUI(playing) {
+      state.isPlaying = playing;
+      playIcon.classList.toggle('hidden', playing);
+      pauseIcon.classList.toggle('hidden', !playing);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. ファイル再生 / 外部入力 / 内蔵デモシンセ制御
+    // -------------------------------------------------------------------------
+    function addFilesToPlaylist(files) {
+      const audioFiles = [...files].filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|flac|ogg|m4a|aac)$/i.test(f.name));
+      if (audioFiles.length === 0) {
+        showToast('対応する音声ファイルが見つかりませんでした');
+        return;
+      }
+      const startLen = state.playlist.length;
+      audioFiles.forEach(file => {
+        state.playlist.push({ name: file.name, url: URL.createObjectURL(file) });
+      });
+      loadAndPlayTrack(startLen);
+      showToast(`${audioFiles.length} 曲を追加しました`);
+    }
+
+    function loadAndPlayTrack(index) {
+      if (index < 0 || index >= state.playlist.length) return;
+      stopDemoSynth();
+      stopExternalInput();
+      ensureAudioContext();
+
+      state.mode = 'file';
+      state.currentIndex = index;
+      const track = state.playlist[index];
+      audioEl.src = track.url;
+      trackTitleEl.textContent = track.name;
+      setStatus('file', track.name);
+      audioEl.play().then(() => {
+        updatePlayPauseUI(true);
+      }).catch(err => {
+        console.error('Audio play error:', err);
+        showToast('再生を開始できませんでした');
+      });
+    }
+
+    async function populateAudioDevices() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const inputs = devices.filter(d => d.kind === 'audioinput');
+        const prevVal = audioInputSelect.value;
+        audioInputSelect.innerHTML = '';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = 'デフォルトの入力デバイス';
+        audioInputSelect.appendChild(defaultOpt);
+
+        inputs.forEach((dev, idx) => {
+          if (dev.deviceId === 'default') return;
+          const opt = document.createElement('option');
+          opt.value = dev.deviceId;
+          opt.textContent = dev.label || `オーディオ入力 ${idx + 1}`;
+          audioInputSelect.appendChild(opt);
+        });
+
+        if ([...audioInputSelect.options].some(o => o.value === prevVal)) {
+          audioInputSelect.value = prevVal;
+        }
+      } catch (err) {
+        console.error('enumerateDevices input error:', err);
+      }
+      if (typeof populateAudioOutputDevices === 'function') {
+        await populateAudioOutputDevices();
+      }
+    }
+
+    async function startExternalInput(deviceId) {
+      stopDemoSynth();
+      if (!audioEl.paused) audioEl.pause();
+      stopExternalInput();
+      ensureAudioContext();
+
+      try {
+        const constraints = {
+          audio: {
+            deviceId: deviceId ? { exact: deviceId } : undefined,
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        };
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        state.externalStream = stream;
+        const src = state.audioCtx.createMediaStreamSource(stream);
+        src.connect(state.splitter);
+        src.connect(state.monitorGain);
+        state.externalSource = src;
+        state.mode = 'external';
+        updatePlayPauseUI(true);
+        setStatus('external', 'BT / 外部入力 受信中');
+        await populateAudioDevices();
+        showToast('Bluetooth / 外部入力に接続しました');
+      } catch (err) {
+        console.error('getUserMedia error:', err);
+        showToast('外部入力へのアクセスが拒否されたか、デバイスが見つかりません');
+      }
+    }
+
+    function stopExternalInput() {
+      if (state.externalSource) {
+        try { state.externalSource.disconnect(); } catch (e) {}
+        state.externalSource = null;
+      }
+      if (state.externalStream) {
+        state.externalStream.getTracks().forEach(t => t.stop());
+        state.externalStream = null;
+      }
+    }
+
+    function startDemoSynth() {
+      stopExternalInput();
+      if (!audioEl.paused) audioEl.pause();
+      stopDemoSynth();
+      ensureAudioContext();
+
+      state.mode = 'demo';
+      updatePlayPauseUI(true);
+      setStatus('demo', '内蔵ステレオデモ再生中');
+      trackTitleEl.textContent = 'STUDIO-6 内蔵デモ音源 (116 BPM)';
+
+      const ctx = state.audioCtx;
+      const playStep = () => {
+        if (state.mode !== 'demo' || !state.isPlaying) return;
+        const now = ctx.currentTime;
+        const step = state.demoStep % 16;
+
+        // キック (LOW)
+        if (step % 4 === 0) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.frequency.setValueAtTime(145, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+          g.gain.setValueAtTime(0.65, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(g);
+          g.connect(state.splitter);
+          g.connect(state.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+
+        // コード / リード (MID, ステレオパン)
+        const notes = [261.63, 329.63, 392.00, 493.88, 349.23, 440.00, 523.25, 392.00];
+        if (step % 2 === 0) {
+          const osc = ctx.createOscillator();
+          const pan = ctx.createStereoPanner();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = notes[(step / 2) % notes.length];
+          pan.pan.value = Math.sin(step * 0.9) * 0.7;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.18, now + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(g);
+          g.connect(pan);
+          pan.connect(state.splitter);
+          pan.connect(state.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        }
+
+        // ハイハット (HIGH, ホワイトノイズ)
+        if (step % 2 === 1) {
+          const bufLen = Math.floor(ctx.sampleRate * 0.05);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+          const noise = ctx.createBufferSource();
+          noise.buffer = buf;
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 6000;
+          const pan = ctx.createStereoPanner();
+          pan.pan.value = (step % 4 === 1) ? -0.45 : 0.45;
+          const g = ctx.createGain();
+          g.gain.value = 0.22;
+          noise.connect(hp);
+          hp.connect(g);
+          g.connect(pan);
+          pan.connect(state.splitter);
+          pan.connect(state.masterGain);
+          noise.start(now);
+        }
+
+        state.demoStep++;
+      };
+
+      playStep();
+      state.demoTimer = setInterval(playStep, 129); // 約116 BPM 16分音符
+    }
+
+    function stopDemoSynth() {
+      if (state.demoTimer) {
+        clearInterval(state.demoTimer);
+        state.demoTimer = null;
+      }
+    }
+
+    openFileBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        addFilesToPlaylist(e.target.files);
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 5. 物理シミュレーション & メインアニメーションループ（優雅な2次ダンパー）
+    // -------------------------------------------------------------------------
+    function animateLoop() {
+      const damping = state.damping; // 減衰係数 (デフォルト 0.87 = 優雅)
+      // ゆっくり吸い付くように動き、上品な余韻を残すバネ定数
+      const baseStiffness = 0.032 + (1 - damping) * 0.22;
+
+      Object.values(meterObjects).forEach(m => {
+        let targetNorm = 0;
+
+        if (state.audioCtx && state.analysers[m.cfg.id] && state.isPlaying) {
+          const analyser = state.analysers[m.cfg.id];
+          analyser.getFloatTimeDomainData(m.timeDomainBuf);
+
+          // RMS（実効値）を算出
+          let sumSq = 0;
+          for (let i = 0; i < m.timeDomainBuf.length; i++) {
+            const v = m.timeDomainBuf[i];
+            sumSq += v * v;
+          }
+          const rms = Math.sqrt(sumSq / m.timeDomainBuf.length);
+
+          // 帯域ごとの視覚的エネルギーバランス補正 + ユーザー帯域トリム
+          let bandBoostDb = 0;
+          if (m.cfg.band === 'MID') bandBoostDb = 4.5;
+          if (m.cfg.band === 'HIGH') bandBoostDb = 11.0;
+
+          const userBandTrim = state.bandTrim[m.cfg.band] || 0;
+          const rawDb = 20 * Math.log10(Math.max(rms, 1e-5)) + 9 + bandBoostDb + userBandTrim + state.sensitivityDb;
+          targetNorm = dbToNormalized(rawDb);
+
+          // PEAK LED（0dB超えで点灯）
+          const isPeak = rawDb > 0.2;
+          if (isPeak) {
+            m.led.classList.add('active');
+            m.peakHold = 10;
+          } else if (m.peakHold > 0) {
+            m.peakHold--;
+          } else {
+            m.led.classList.remove('active');
+          }
+        } else {
+          if (m.peakHold > 0) m.peakHold = 0;
+          m.led.classList.remove('active');
+        }
+
+        // 非対称の優雅な物理バネ・ダンパー（滑らかな立ち上がり＆上品な戻り）
+        const isRising = targetNorm > m.needlePos;
+        const stiffness = isRising ? baseStiffness * 1.18 : baseStiffness * 0.56;
+        const force = (targetNorm - m.needlePos) * stiffness;
+
+        m.needleVel = m.needleVel * damping + force;
+        m.needlePos += m.needleVel;
+
+        // 停止位置の下限クランプ
+        if (m.needlePos < -0.02) {
+          m.needlePos = -0.02;
+          m.needleVel = Math.max(0, m.needleVel * -0.15);
+        }
+
+        drawMeter(m);
+      });
+
+      requestAnimationFrame(animateLoop);
+    }
+    // マスター入力ゲイン同期（設定パネル ⇔ ボトム操作バー）
+    function applyMasterGain(dbValue) {
+      state.sensitivityDb = parseFloat(dbValue);
+      const formatted = `${state.sensitivityDb >= 0 ? '+' : ''}${state.sensitivityDb.toFixed(1)}`;
+      sensitivitySlider.value = state.sensitivityDb;
+      sensitivityValue.textContent = `${formatted} dB`;
+      dockGainSlider.value = state.sensitivityDb;
+      dockGainValue.textContent = formatted;
+    }
+
+    sensitivitySlider.addEventListener('input', () => applyMasterGain(sensitivitySlider.value));
+    dockGainSlider.addEventListener('input', () => applyMasterGain(dockGainSlider.value));
+
+    // 帯域別トリム調整
+    function bindBandTrim(slider, labelEl, band) {
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        state.bandTrim[band] = val;
+        labelEl.textContent = `${val >= 0 ? '+' : ''}${val.toFixed(1)}dB`;
+      });
+    }
+    bindBandTrim(trimLowSlider, trimLowVal, 'LOW');
+    bindBandTrim(trimMidSlider, trimMidVal, 'MID');
+    bindBandTrim(trimHighSlider, trimHighVal, 'HIGH');
+
+    dampingSlider.addEventListener('input', () => {
+      state.damping = parseFloat(dampingSlider.value);
+      if (state.damping < 0.80) dampingValue.textContent = '標準';
+      else if (state.damping > 0.90) dampingValue.textContent = '超重厚';
+      else dampingValue.textContent = '優雅 (Classic)';
+    });
+
+    btInputBtn.addEventListener('click', () => {
+      startExternalInput(audioInputSelect.value);
+    });
+
+    demoBtn.addEventListener('click', () => {
+      if (state.mode === 'demo' && state.isPlaying) {
+        stopDemoSynth();
+        state.mode = 'idle';
+        updatePlayPauseUI(false);
+        setStatus('idle', 'デモ停止');
+      } else {
+        startDemoSynth();
+      }
+    });
+
+    playPauseBtn.addEventListener('click', () => {
+      if (state.mode === 'file') {
+        ensureAudioContext();
+        if (audioEl.paused) {
+          audioEl.play();
+          updatePlayPauseUI(true);
+        } else {
+          audioEl.pause();
+          updatePlayPauseUI(false);
+        }
+      } else if (state.mode === 'demo') {
+        if (state.isPlaying) {
+          stopDemoSynth();
+          updatePlayPauseUI(false);
+        } else {
+          startDemoSynth();
+        }
+      } else if (state.mode === 'external') {
+        stopExternalInput();
+        state.mode = 'idle';
+        updatePlayPauseUI(false);
+        setStatus('idle', '外部入力を切断しました');
+      } else if (state.playlist.length > 0) {
+        loadAndPlayTrack(Math.max(0, state.currentIndex));
+      } else {
+        startDemoSynth();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (state.playlist.length === 0) return;
+      const nextIdx = (state.currentIndex - 1 + state.playlist.length) % state.playlist.length;
+      loadAndPlayTrack(nextIdx);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (state.playlist.length === 0) return;
+      const nextIdx = (state.currentIndex + 1) % state.playlist.length;
+      loadAndPlayTrack(nextIdx);
+    });
+
+    audioEl.addEventListener('ended', () => {
+      if (state.playlist.length > 1) {
+        loadAndPlayTrack((state.currentIndex + 1) % state.playlist.length);
+      } else {
+        updatePlayPauseUI(false);
+      }
+    });
+
+    audioEl.addEventListener('timeupdate', () => {
+      if (state.mode !== 'file') return;
+      currentTimeEl.textContent = formatTime(audioEl.currentTime);
+      durationTimeEl.textContent = formatTime(audioEl.duration);
+      if (audioEl.duration > 0) {
+        seekBar.value = (audioEl.currentTime / audioEl.duration) * 100;
+      }
+    });
+
+    seekBar.addEventListener('input', () => {
+      if (state.mode === 'file' && audioEl.duration > 0) {
+        audioEl.currentTime = (seekBar.value / 100) * audioEl.duration;
+      }
+    });
+
+    volumeSlider.addEventListener('input', () => {
+      state.volume = parseFloat(volumeSlider.value);
+      if (state.masterGain) state.masterGain.gain.value = state.volume;
+      if (state.monitorGain && state.monitorExternal) state.monitorGain.gain.value = state.volume;
+    });
+
+    // 設定パネル
+    toggleSettingsBtn.addEventListener('click', () => {
+      settingsPanel.classList.toggle('hidden');
+      populateAudioDevices();
+    });
+    closeSettingsBtn.addEventListener('click', () => settingsPanel.classList.add('hidden'));
+
+    sensitivitySlider.addEventListener('input', () => {
+      state.sensitivityDb = parseFloat(sensitivitySlider.value);
+      sensitivityValue.textContent = `${state.sensitivityDb >= 0 ? '+' : ''}${state.sensitivityDb.toFixed(1)} dB`;
+    });
+
+    dampingSlider.addEventListener('input', () => {
+      state.damping = parseFloat(dampingSlider.value);
+      if (state.damping < 0.68) dampingValue.textContent = '機敏';
+      else if (state.damping > 0.85) dampingValue.textContent = '重厚';
+      else dampingValue.textContent = '標準';
+    });
+
+    refreshDevicesBtn.addEventListener('click', async () => {
+      await populateAudioDevices();
+      showToast('入力デバイス一覧を更新しました');
+    });
+
+    refreshOutputBtn.addEventListener('click', async () => {
+      await populateAudioDevices();
+      showToast('出力デバイス一覧を更新しました');
+    });
+
+    quickOutputBtn.addEventListener('click', async () => {
+      settingsPanel.classList.remove('hidden');
+      await populateAudioDevices();
+      audioOutputSelect.focus();
+    });
+
+    // Bluetooth / オーディオ出力先 (setSinkId) 対応判定と切替
+    function isSinkIdSupported() {
+      const hasAudioEl = typeof HTMLMediaElement !== 'undefined' && typeof HTMLMediaElement.prototype.setSinkId === 'function';
+      const hasAudioCtx = typeof AudioContext !== 'undefined' && typeof AudioContext.prototype.setSinkId === 'function';
+      return hasAudioEl || hasAudioCtx;
+    }
+
+    async function applyAudioOutputDevice(sinkId) {
+      if (!isSinkIdSupported()) {
+        outputSupportNote.classList.remove('hidden');
+        return;
+      }
+      try {
+        // AudioContext の出力先を切替（デモ音源・外部入力モニター・Web Audio経由出力）
+        if (state.audioCtx && typeof state.audioCtx.setSinkId === 'function') {
+          await state.audioCtx.setSinkId(sinkId || '');
+        }
+        // HTMLMediaElement の出力先を切替（ローカルファイル再生）
+        if (audioEl && typeof audioEl.setSinkId === 'function') {
+          await audioEl.setSinkId(sinkId || '');
+        }
+        const selectedOption = audioOutputSelect.options[audioOutputSelect.selectedIndex];
+        const label = selectedOption ? selectedOption.textContent : 'デフォルト出力';
+        quickOutputLabel.textContent = label.replace(/\(.*?\)/g, '').trim() || '出力先';
+        showToast(`出力先を切り替えました: ${label}`);
+      } catch (err) {
+        console.error('setSinkId error:', err);
+        showToast('出力先の切り替えに失敗しました');
+      }
+    }
+
+    async function populateAudioOutputDevices() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        outputSupportNote.classList.remove('hidden');
+        return;
+      }
+      if (!isSinkIdSupported()) {
+        outputSupportNote.classList.remove('hidden');
+        audioOutputSelect.disabled = true;
+        audioOutputSelect.classList.add('opacity-50', 'cursor-not-allowed');
+        quickOutputLabel.textContent = 'OS出力';
+        return;
+      }
+      outputSupportNote.classList.add('hidden');
+      audioOutputSelect.disabled = false;
+      audioOutputSelect.classList.remove('opacity-50', 'cursor-not-allowed');
+
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const outputs = devices.filter(d => d.kind === 'audiooutput');
+        const prevVal = audioOutputSelect.value;
+        audioOutputSelect.innerHTML = '';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = 'デフォルトの出力デバイス';
+        audioOutputSelect.appendChild(defaultOpt);
+
+        outputs.forEach((dev, idx) => {
+          if (dev.deviceId === 'default') return;
+          const opt = document.createElement('option');
+          opt.value = dev.deviceId;
+          opt.textContent = dev.label || `オーディオ出力 ${idx + 1}`;
+          audioOutputSelect.appendChild(opt);
+        });
+
+        if ([...audioOutputSelect.options].some(o => o.value === prevVal)) {
+          audioOutputSelect.value = prevVal;
+        }
+      } catch (err) {
+        console.error('enumerateDevices output error:', err);
+      }
+    }
+
+    audioOutputSelect.addEventListener('change', () => {
+      applyAudioOutputDevice(audioOutputSelect.value);
+    });
+
+    // Bluetooth 機器の接続・切断を検知して一覧を自動更新
+    if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
+      navigator.mediaDevices.addEventListener('devicechange', async () => {
+        if (typeof populateAudioDevices === 'function') {
+          await populateAudioDevices();
+        }
+        await populateAudioOutputDevices();
+      });
+    }
+
+    audioInputSelect.addEventListener('change', () => {
+      if (state.mode === 'external') {
+        startExternalInput(audioInputSelect.value);
+      }
+    });
+
+    monitorToggle.addEventListener('change', () => {
+      state.monitorExternal = monitorToggle.checked;
+      if (state.monitorGain) {
+        state.monitorGain.gain.value = state.monitorExternal ? state.volume : 0;
+      }
+      showToast(state.monitorExternal ? 'モニター出力ON（ハウリングにご注意ください）' : 'モニター出力OFF（安全モード）');
+    });
+
+    monitorToggle.addEventListener('change', () => {
+      state.monitorExternal = monitorToggle.checked;
+      if (state.monitorGain) {
+        state.monitorGain.gain.value = state.monitorExternal ? state.volume : 0;
+      }
+      showToast(state.monitorExternal ? '外部入力モニターON（ハウリングにご注意ください）' : '外部入力モニターOFF（安全モード）');
+    });
+
+    // フルスクリーン API
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('フルスクリーン表示がブロックされました');
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = !!document.fullscreenElement;
+      fsBtnText.textContent = isFs ? '終了' : '全画面';
+      setTimeout(resizeAllMeters, 60);
+    });
+
+    // コントロールバーの収納 / 表示
+    hideDockBtn.addEventListener('click', () => {
+      controlDock.classList.add('hidden-dock');
+      showDockBtn.classList.remove('hidden');
+      setTimeout(resizeAllMeters, 380);
+    });
+    showDockBtn.addEventListener('click', () => {
+      controlDock.classList.remove('hidden-dock');
+      showDockBtn.classList.add('hidden');
+      setTimeout(resizeAllMeters, 380);
+    });
+
+    // ドラッグ＆ドロップ対応
+    let dragCounter = 0;
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragCounter++;
+      dropOverlay.classList.remove('hidden');
+      requestAnimationFrame(() => dropOverlay.classList.remove('opacity-0'));
+    });
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        dropOverlay.classList.add('opacity-0');
+        setTimeout(() => dropOverlay.classList.add('hidden'), 200);
+      }
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      dropOverlay.classList.add('opacity-0');
+      setTimeout(() => dropOverlay.classList.add('hidden'), 200);
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        addFilesToPlaylist(e.dataTransfer.files);
+      }
+    });
+
+    // リサイズ対応
+    window.addEventListener('resize', resizeAllMeters);
+
+    // 初期化実行
+    window.addEventListener('load', () => {
+      initMeters();
+      populateAudioDevices();
+      populateAudioOutputDevices();
+      animateLoop();
+    });
+  </script>
+</body>
+</html>
